@@ -1,21 +1,26 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Packing</title>
-<meta name="claude:search" content="A packing checklist grouped by bag. Tick items off as they go in, switch between flying and driving to show only what that trip needs, and clear every tick at once for the next trip. Items and bags can be added, renamed, moved and deleted. Each bag is a coloured piece of luggage with a zip that closes as it fills. Also: travel checklist, luggage list, trip packing list.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#a6d7f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Packing">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="icon" href="icons/192.png">
 <style>
+@font-face{font-family:Rubik;src:url(rubik.woff2) format("woff2");font-weight:300 900;font-display:swap}
 :root{color-scheme:light dark;--fly:light-dark(#a6d7f4,#0c2540);--drive:light-dark(#f3cd78,#33240c);--ink:light-dark(#10233a,#eef4fa);--bar:light-dark(#fff,#1b2836);--line:light-dark(#10233a33,#eef4fa40)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:var(--fly);color:var(--ink);font:17px/1.4 Rubik,system-ui,sans-serif;transition:background .4s;padding-bottom:96px;overflow-x:clip}
+body{margin:0;min-height:100vh;background:var(--fly);color:var(--ink);font:17px/1.4 Rubik,system-ui,sans-serif;transition:background .4s;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));overflow-x:clip}
 body.drive{background:var(--drive)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border:0;background:none;border-radius:12px;padding:0 14px}
 :focus-visible{outline:3px solid currentColor;outline-offset:2px}
-header,main{max-width:1180px;margin:auto;padding:0 16px}
-header{padding-top:22px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+header,main{max-width:1180px;margin:auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+header{padding-top:calc(22px + env(safe-area-inset-top,0px));display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
 h1{margin:0;font-size:40px;line-height:1.05;font-weight:700;letter-spacing:-.02em}
 #sum{margin:4px 0 0}
 #mode{display:flex;border:0;margin:0;padding:4px;background:var(--bar);border-radius:18px;flex:1 1 300px;max-width:420px}
@@ -59,7 +64,7 @@ nav{position:fixed;z-index:2;bottom:0;left:0;right:0;background:var(--bar);paddi
 nav button{flex:0 1 180px;font-weight:500;padding:0 8px}
 #clear{background:var(--ink);color:var(--bar)}
 nav button:disabled{opacity:.45;cursor:default}
-#toast{position:fixed;z-index:3;bottom:78px;left:50%;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bar);border-radius:14px;padding:4px 6px 4px 18px;display:flex;align-items:center;gap:8px}
+#toast{position:fixed;z-index:3;bottom:calc(78px + env(safe-area-inset-bottom,0px));left:50%;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bar);border-radius:14px;padding:4px 6px 4px 18px;display:flex;align-items:center;gap:8px}
 #toast span{padding:10px 12px 10px 0}#toast button{font-weight:700;text-decoration:underline}
 #newbag{margin-top:34px;border:2px solid var(--ink);font-weight:500}
 dialog{width:min(420px,calc(100% - 32px));border:0;border-radius:24px;padding:22px;background:var(--bar);color:var(--ink)}
@@ -84,6 +89,7 @@ dialog input,dialog select{display:block;width:100%;height:48px;margin-top:6px;p
 <label id="l-bag">Bag<select id="f-bag"></select></label>
 <label id="l-when">Bring it when<select id="f-when"><option value="any">Every trip</option><option value="fly">Flying only</option><option value="drive">Driving only</option></select></label>
 <div class="acts"><button type="button" id="del">Delete</button><button value="save">Save</button></div></form></dialog>
+<script src="store.js"></script>
 <script>{
 const $=i=>document.getElementById(i),B=document.body;
 const COL=[['#a91f45','#6f0f2a'],['#24407f','#13264f'],['#0a6569','#053f42'],['#6a3a8c','#42205a']];
@@ -150,6 +156,7 @@ function render(){
   if(!(ready.bags&&ready.items&&ready.trip))return;
   const t=trip(),shown=i=>i.when==='any'||!LAB[i.when]||i.when===t.mode;
   B.classList.toggle('drive',t.mode==='drive');
+  tint();
   $('m-fly').checked=t.mode!=='drive';$('m-drive').checked=t.mode==='drive';
   $('msg').hidden=bags.length>0;if(!bags.length)$('msg').textContent='No bags yet. Add one to start your list.';
   document.querySelector('nav').hidden=false;
@@ -183,6 +190,9 @@ function render(){
   $('edit').textContent=editing?'Done':'Edit list';$('edit').ariaPressed=editing;
   $('newbag').hidden=!editing&&bags.length>0;
 }
+const dark=matchMedia('(prefers-color-scheme:dark)');
+function tint(){const d=B.classList.contains('drive');document.querySelector('meta[name=theme-color]').content=dark.matches?(d?'#33240c':'#0c2540'):d?'#f3cd78':'#a6d7f4'}
+dark.onchange=tint;tint();
 function toast(m,u){
   clearTimeout(tt);document.querySelector('#toast span').textContent=m;undoFn=u;$('undo').hidden=!u;$('toast').hidden=false;
   tt=setTimeout(()=>$('toast').hidden=true,8000);
@@ -224,8 +234,8 @@ $('del').onclick=()=>{
 
 async function start(kept){
   const slow=setTimeout(()=>{if(!(ready.bags&&ready.items&&ready.trip))$('msg').textContent="Your list can't be reached yet. Check your connection. It will appear here once it loads."},10000);
-  db=await window.claude?.use?.('db');
-  if(!db){clearTimeout(slow);$('msg').textContent="Your saved list isn't available here. Open this page in Claude while signed in.";return}
+  try{db=await window.packingStore.open()}catch{}
+  if(!db){clearTimeout(slow);$('msg').textContent="Your list couldn't be loaded. Check your connection, then close the app and open it again.";return}
   const bad=()=>{clearTimeout(slow);$('msg').hidden=false;$('msg').textContent='The connection to your list was lost. Close this page and open it again.'};
   const got=k=>{ready[k]=true;render();if(ready.bags&&ready.items&&ready.trip&&kept){const d=kept;kept=null;
     for(const[id,v]of Object.entries(d.adds||{})){const i=$('add-'+id);if(i){i.value=v;i.dispatchEvent(new Event('input'))}}
@@ -237,7 +247,6 @@ async function start(kept){
   db.collection('items').onSnapshot(s=>{if(wait(s,s.empty))return;items=list(s);got('items')},bad);
   db.doc('trip/current').onSnapshot(s=>{if(wait(s,!s.exists))return;hasTrip=s.exists;const d=s.data();srv={mode:d?.mode==='drive'?'drive':'fly',packed:d?.packed||{}};got('trip')},bad);
 }
-const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({editing,target,draft:target?{name:$('f-name').value,bag:$('f-bag').value,when:$('f-when').value}:null,adds:Object.fromEntries([...secs].map(([id,S])=>[id,S.inp.value]).filter(x=>x[1]))}));
-hot?.ready?hot.ready(start):start(hot?.data);
+start();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>

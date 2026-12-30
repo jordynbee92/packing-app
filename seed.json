@@ -1,3 +1,64 @@
-{"suitcase":["Suitcase",["Work badge","Tops (long/short/hoodie)","Pants (jeans/shorts/lulu)","Rain jacket","Bras/underwear/socks","Tea/kettle","Bathroom bag (cup)","Laundry bag","Sound machine","Shoes","Eye cover","Gi","Hats","Dog food","Toilet paper","Trash bags"]],
-"camera":["Camera Bag",["Cameras","Blue bag of goodies","Lens filters","AirPods/headphones","Laptop/ipad and charger","iPhone MagSafe charge bank","Power outlet converter for car","SSD","Apple Watch charger","Phone charger","Med bag - melatonin","Gum","Switch","Loops"]],
-"other":["Other",["Passport","Pillow","Neck pillow","Snacks","Water Jug","Lounge credit cards","Fanny pack","Baby wipes","Sunglasses","Car phone mount"]]}
+{
+ "bags": {
+  "suitcase": [
+   "Suitcase",
+   [
+    "Work badge",
+    "Tops (long/short/hoodie)",
+    "Pants (jeans/shorts/lulu)",
+    "Rain jacket",
+    "Bras/underwear/socks",
+    "Tea/kettle",
+    "Bathroom bag (cup)",
+    "Laundry bag",
+    "Sound machine",
+    "Shoes",
+    "Eye cover",
+    "Gi",
+    "Hats",
+    "Dog food",
+    "Toilet paper",
+    "Trash bags"
+   ]
+  ],
+  "camera": [
+   "Camera Bag",
+   [
+    "Cameras",
+    "Blue bag of goodies",
+    "Lens filters",
+    "AirPods/headphones",
+    "Laptop/ipad and charger",
+    "iPhone MagSafe charge bank",
+    "Power outlet converter for car",
+    "SSD",
+    "Apple Watch charger",
+    "Phone charger",
+    "Med bag - melatonin",
+    "Gum",
+    "Switch",
+    "Loops"
+   ]
+  ],
+  "other": [
+   "Other",
+   [
+    "Passport",
+    "Pillow",
+    "Neck pillow",
+    "Snacks",
+    "Water Jug",
+    "Lounge credit cards",
+    "Fanny pack",
+    "Baby wipes",
+    "Sunglasses",
+    "Car phone mount"
+   ]
+  ]
+ },
+ "when": {
+  "Passport": "fly",
+  "Neck pillow": "fly",
+  "Lounge credit cards": "fly"
+ }
+}

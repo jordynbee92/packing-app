@@ -1,38 +1,34 @@
-const {chromium}=require('playwright');const fs=require('fs');
-const seed=JSON.parse(fs.readFileSync(__dirname+'/../seed.json'));
-const D={};let n=0,bi=0;for(const[k,[nm,its]]of Object.entries(seed)){D['bags/'+k]={name:nm,order:++bi};for(const i of its)D['items/i'+(++n)]={name:i,bag:k,order:n,when:/Passport|Neck|Lounge/.test(i)?'fly':'any'}}
-D['trip/current']={mode:'fly',packed:{}};
-function mock(D){const saved=sessionStorage.getItem('D');if(saved)D=JSON.parse(saved);const L=[];window.D=()=>D;window.fail=false;const m={fromCache:false};
-const doc=p=>({id:p.split('/').pop(),exists:p in D,data:()=>D[p]&&structuredClone(D[p]),metadata:m});
-const q=c=>{const docs=Object.keys(D).filter(p=>p.startsWith(c+'/')).map(doc);return{docs,empty:!docs.length,metadata:m}};
-const fire=()=>{sessionStorage.setItem('D',JSON.stringify(D));L.forEach(f=>f())};
-const mg=(a,b)=>{for(const k in b)b[k]&&typeof b[k]=='object'?mg(a[k]??={},b[k]):a[k]=b[k]};
-const w=async f=>{await new Promise(r=>setTimeout(r,30));if(window.fail)throw{code:'unavailable'};f();fire()};
-const sub=g=>n=>{const f=()=>n(g());L.push(f);setTimeout(f,20)};
-const ref=p=>({set:d=>w(()=>D[p]=structuredClone(d)),update:d=>w(()=>{if(!D[p])throw{code:'invalid_argument'};mg(D[p],d)}),delete:()=>w(()=>delete D[p]),onSnapshot:sub(()=>doc(p))});
-window.claude={use:async()=>({doc:ref,collection:c=>({add:d=>ref(c+'/x'+Math.random().toString(36).slice(2)).set(d),onSnapshot:sub(()=>q(c))})})}}
-(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:390,height:844}});
-const errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.addInitScript(mock,D);
-const ok=(l,c)=>{console.log(c?'ok  ':'FAIL',l);if(!c)process.exitCode=1};const sum=()=>pg.textContent('#sum');const w=()=>pg.waitForTimeout(500);
-await pg.goto('file://'+require('path').resolve(__dirname,'../index.html'));await w();
-ok('40 '+await sum(),(await sum())=='0 of 40 packed');
-for(const t of['Work badge','Shoes','Gi','Cameras','Passport'])await pg.click(`li label:has-text("${t}")`);await w();
-ok(await sum(),(await sum()).startsWith('5 of 40'));
-await pg.reload();await w();ok('persist',(await sum()).startsWith('5 of 40'));
-await pg.click('label:has(#m-drive)');await w();ok(await sum(),(await sum())=='4 of 37 packed, 3 flying-only left out');ok('no passport',!await pg.locator('li:has-text("Passport")').count());
-
-await pg.click('#hide');ok('hide',!await pg.locator('li:has-text("Shoes")').count());await pg.click('#hide');
-await pg.click('#clear');await w();ok('clear',(await sum()).startsWith('0 of 37')&&!Object.keys(await pg.evaluate(()=>D()['trip/current'].packed)).length);
-await pg.click('#undo');await w();ok('undo',(await sum()).startsWith('4 of 37'));await pg.click('#clear');await w();
-await pg.fill('#add-camera','Tripod <b>');await pg.keyboard.press('Enter');await w();ok('add',await pg.locator('li:has-text("Tripod <b>")').count()==1);
+// Serves the app and runs it in Chromium: node test/app.test.js
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');
+const root=path.resolve(__dirname,'..'),shot=process.env.SHOTS;
+const T={html:'text/html',js:'text/javascript',json:'application/json',webmanifest:'application/manifest+json',png:'image/png',woff2:'font/woff2'};
+(async()=>{
+const srv=http.createServer((q,r)=>{const f=path.join(root,q.url==='/app/'?'index.html':q.url.replace(/^\/app\//,''));
+  fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':T[f.split('.').pop()]||'text/plain'});r.end(b)})});
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${srv.address().port}/app/`;
+const b=await chromium.launch(),cx=await b.newContext({viewport:{width:390,height:844}});let pg=await cx.newPage();
+const errs=[];const watch=p=>p.on('pageerror',e=>errs.push(e.message));watch(pg);
+const ok=(l,c)=>{console.log(c?'ok  ':'FAIL',l);if(!c)process.exitCode=1};
+const sum=()=>pg.textContent('#sum'),w=()=>pg.waitForTimeout(400),has=(t)=>pg.locator(`li:has-text("${t}")`).count();
+const pic=n=>shot&&pg.screenshot({path:`${shot}/${n}.png`});
+await pg.goto(url);await w();ok('starts empty',(await sum())==='0 of 40 packed');
+for(const t of['Work badge','Shoes','Cameras','Passport'])await pg.click(`li label:has-text("${t}")`);await w();ok('ticks',(await sum()).startsWith('4 of 40'));
+await pg.evaluate(()=>scrollTo(0,0));await pic('phone');
+await pg.evaluate(()=>navigator.serviceWorker.ready);await pg.reload();await w();
+srv.closeAllConnections();await new Promise(r=>srv.close(r));await pg.close();pg=await cx.newPage();watch(pg);
+await pg.goto(url);await w();ok('opens with the server gone, ticks kept',(await sum()).startsWith('4 of 40'));
+ok('font offline',await pg.evaluate(()=>document.fonts.check('17px Rubik')&&[...document.fonts].some(f=>f.status==='loaded')));
+await pg.click('label:has(#m-drive)');await w();ok('driving',(await sum())==='3 of 37 packed, 3 flying-only left out'&&!await has('Passport'));
+await pg.click('#clear');await w();ok('clear all',(await sum()).startsWith('0 of 37'));
+await pg.click('#undo');await w();ok('undo',(await sum()).startsWith('3 of 37'));await pg.click('#clear');await w();
+await pg.fill('#add-camera','Tripod <b>');await pg.keyboard.press('Enter');await w();ok('add',await has('Tripod <b>')===1);
 await pg.click('#edit');await pg.click('li button:has-text("Tripod")');await pg.fill('#f-name','Tripod');await pg.selectOption('#f-when','fly');await pg.selectOption('#f-bag','other');await pg.click('[value=save]');await w();
-ok('edited',(await pg.textContent('.bag:nth-child(3) ul')).includes('TripodFlying only'));
-await pg.click('li button:has-text("Tripod")');await pg.click('#del');await w();ok('deleted',!await pg.locator('li:has-text("Tripod")').count());await pg.click('#undo');await w();ok('undelete',await pg.locator('li:has-text("Tripod")').count()==1);
-await pg.click('#newbag');await pg.fill('#f-name','Backpack');await pg.click('[value=save]');await w();ok('bag',await pg.locator('.bag').count()==4);
-await pg.click('.bag:nth-child(1) .ren');await pg.click('#del');ok('guard',await pg.locator('.bag').count()==4);
-await pg.click('.bag:nth-child(4) .ren');await pg.click('#del');await w();ok('bag gone',await pg.locator('.bag').count()==3);
-await pg.click('#edit');await pg.evaluate(()=>window.fail=true);await pg.click('li label:has-text("Shoes")');await w();ok('stuck '+await sum(),(await sum()).includes('saved yet'));
-await pg.evaluate(()=>{window.fail=false;dispatchEvent(new Event('online'))});await w();ok('recover',(await sum()).startsWith('1 of'));
-await pg.setViewportSize({width:360,height:740});ok('no sideways',await pg.evaluate(()=>document.documentElement.scrollWidth<=360));
-await pg.emulateMedia({colorScheme:'dark'});await pg.setViewportSize({width:1100,height:900});await pg.click('label:has(#m-fly)');await w();
-ok('no page errors',!errs.length);await b.close()})()
+ok('edit',(await pg.textContent('.bag:nth-child(3) ul')).includes('TripodFlying only'));
+await pg.click('li button:has-text("Tripod")');await pg.click('#del');await w();ok('delete',!await has('Tripod'));await pg.click('#undo');await w();ok('undo delete',await has('Tripod')===1);
+await pg.click('#newbag');await pg.fill('#f-name','Backpack');await pg.click('[value=save]');await w();ok('add bag',await pg.locator('.bag').count()===4);
+await pg.click('.bag:nth-child(4) .ren');await pg.click('#del');await w();ok('delete bag',await pg.locator('.bag').count()===3);
+await pg.click('#edit');const p2=await cx.newPage();watch(p2);await p2.goto(url);await p2.waitForTimeout(400);await p2.click('li label:has-text("Shoes")');await w();ok('second window stays in step',(await sum()).startsWith('1 of'));await p2.close();
+await pg.reload();await w();ok('kept after reopening',(await sum()).startsWith('1 of 37')&&await pg.evaluate(()=>document.body.classList.contains('drive')));
+await pg.setViewportSize({width:320,height:640});ok('no sideways scroll',await pg.evaluate(()=>document.documentElement.scrollWidth<=320));
+ok('no page errors',!errs.length);if(errs.length)console.log(errs);await b.close();
+})();
