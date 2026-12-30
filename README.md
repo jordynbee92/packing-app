@@ -8,7 +8,7 @@ A small packing checklist, grouped by bag. Choose Flying or Driving to show only
 - `sw.js`: keeps a copy for offline use. Add new files to its list and raise the number in `CACHE`.
 - `icons/icon.svg`: source of the PNG icons.
 
-There is no build step: serve the folder over HTTPS from any static host. Anyone who can open the site can read `seed.json`.
+There is no build step. GitHub Pages serves the `main` branch at https://jordynbee92.github.io/packing-app/, so a push to `main` updates the live app. This repo is public, including `seed.json`.
 
 Test: `npm install --no-save playwright && npx playwright install chromium && node test/app.test.js`
 
