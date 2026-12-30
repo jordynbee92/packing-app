@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Packing</title>
+<meta name="claude:search" content="A packing checklist grouped by bag. Tick items off as they go in, switch between flying and driving to show only what that trip needs, and clear every tick at once for the next trip. Items and bags can be added, renamed, moved and deleted. Each bag is a coloured piece of luggage with a zip that closes as it fills. Also: travel checklist, luggage list, trip packing list.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--fly:light-dark(#a6d7f4,#0c2540);--drive:light-dark(#f3cd78,#33240c);--ink:light-dark(#10233a,#eef4fa);--bar:light-dark(#fff,#1b2836);--line:light-dark(#10233a33,#eef4fa40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--fly);color:var(--ink);font:17px/1.4 Rubik,system-ui,sans-serif;transition:background .4s;padding-bottom:96px;overflow-x:clip}
+body.drive{background:var(--drive)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;background:none;border-radius:12px;padding:0 14px}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+header,main{max-width:1180px;margin:auto;padding:0 16px}
+header{padding-top:22px;display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:40px;line-height:1.05;font-weight:700;letter-spacing:-.02em}
+#sum{margin:4px 0 0}
+#mode{display:flex;border:0;margin:0;padding:4px;background:var(--bar);border-radius:18px;flex:1 1 300px;max-width:420px}
+#mode label{flex:1;position:relative}
+#mode input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+#mode span{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 12px;border-radius:14px;font-weight:500}
+#mode input:checked+span{background:var(--ink);color:var(--bar)}
+#mode input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+svg{width:20px;height:20px;fill:currentColor;flex:none}
+#msg{margin:48px 0;font-size:19px;max-width:34em}
+#bags{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:52px 22px;align-items:start;padding-top:50px}
+.bag{position:relative;background:var(--c);color:#fff;border-radius:30px;padding:20px 8px 10px}
+.bag::before{content:"";position:absolute;bottom:100%;left:50%;translate:-50% 0;width:116px;height:26px;border:9px solid light-dark(var(--d),color-mix(in srgb,var(--c),#fff 28%));border-bottom:0;border-radius:16px 16px 0 0}
+.s1::before{width:62%;height:32px;border-width:8px;border-radius:50% 50% 0 0/100% 100% 0 0}
+.s2::before{width:150px;height:30px;border-width:7px;border-radius:75px 75px 0 0/30px 30px 0 0}
+.s0::after{content:"";position:absolute;z-index:-1;bottom:-9px;left:40px;right:40px;height:18px;background:linear-gradient(90deg,var(--d) 34px,transparent 0 calc(100% - 34px),var(--d) 0);border-radius:0 0 8px 8px}
+.s1,.s2{border-radius:22px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 12px}
+h2{margin:0;font-size:25px;line-height:1.15;font-weight:700;overflow-wrap:anywhere}
+.left{flex:none;font-size:15px}
+.zip{position:relative;height:18px;margin:14px 12px 10px;border-radius:9px;background:var(--d);overflow:visible}
+.zip::before,.zip b{content:"";position:absolute;inset:0;border-radius:9px;--t:repeating-linear-gradient(90deg,#e9edf2 0 4px,transparent 4px 8px)}
+.zip::before{background:var(--t) 0 1px/100% 4px no-repeat,var(--t) 4px 100%/100% 4px no-repeat;opacity:.6}
+.zip b{right:auto;width:var(--p);background:linear-gradient(#0000 7px,#e9edf2 7px 11px,#0000 11px),var(--t) 0 50%/100% 10px no-repeat,var(--d);transition:width .35s}
+.zip i{position:absolute;top:-4px;left:clamp(0px,calc(var(--p) - 14px),calc(100% - 30px));width:30px;height:26px;border-radius:7px;background:#fff;box-shadow:inset 0 0 0 6px #fff,inset 0 0 0 20px var(--c);transition:left .35s}
+ul{list-style:none;margin:0;padding:0}
+li label,li button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 12px;border-radius:14px;cursor:pointer;text-align:left}
+@media(hover:hover){li label:hover,li button:hover{background:#ffffff1c}}
+li input{appearance:none;flex:none;width:26px;height:26px;margin:0;border:2.5px solid #fff;border-radius:8px;cursor:pointer;display:grid;place-items:center}
+li input:checked{background:#fff}
+li input:checked::after{content:"";width:7px;height:13px;margin-top:-3px;border:solid var(--c);border-width:0 3.5px 3.5px 0;rotate:42deg}
+.n{flex:1;overflow-wrap:anywhere}
+li:has(:checked) .n{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.8}
+.w{display:flex;align-items:center;gap:6px;font-size:14px}.w svg{width:17px;height:17px}
+.add{display:flex;gap:8px;padding:6px 8px}
+.add input{flex:1;height:46px;padding:0 12px;border:2px solid #ffffffa6;border-radius:14px;background:none;color:#fff;font-size:17px}
+.add input::placeholder{color:#fff;opacity:.88}
+.add button{background:#fff;color:var(--d);font-weight:500}
+.ren{text-decoration:underline;text-underline-offset:3px;padding:0 8px;font-size:15px}
+nav{position:fixed;z-index:2;bottom:0;left:0;right:0;background:var(--bar);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:6px}
+nav button{flex:0 1 180px;font-weight:500;padding:0 8px}
+#clear{background:var(--ink);color:var(--bar)}
+nav button:disabled{opacity:.45;cursor:default}
+#toast{position:fixed;z-index:3;bottom:78px;left:50%;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bar);border-radius:14px;padding:4px 6px 4px 18px;display:flex;align-items:center;gap:8px}
+#toast span{padding:10px 12px 10px 0}#toast button{font-weight:700;text-decoration:underline}
+#newbag{margin-top:34px;border:2px solid var(--ink);font-weight:500}
+dialog{width:min(420px,calc(100% - 32px));border:0;border-radius:24px;padding:22px;background:var(--bar);color:var(--ink)}
+dialog::backdrop{background:#04101fb0}
+dialog h3{margin:0 0 14px;font-size:22px}
+dialog label{display:block;margin-bottom:14px;font-weight:500}
+dialog input,dialog select{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:var(--bar);font-weight:400}
+.acts{display:flex;gap:6px;margin-top:20px}.acts [value=save]{background:var(--ink);color:var(--bar);font-weight:500;margin-left:auto}
+#del{color:light-dark(#b01030,#ff9aa8);padding-left:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div><h1>Packing</h1><p id="sum" role="status">&nbsp;</p></div>
+<fieldset id="mode" aria-label="How you're travelling">
+<label><input type="radio" name="mode" id="m-fly" value="fly" checked><span><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.500L13 19v-5.500z"/></svg>Flying</span></label>
+<label><input type="radio" name="mode" id="m-drive" value="drive"><span><svg viewBox="0 0 24 24"><path d="M18.900 6A1.500 1.500 0 0 0 17.500 5h-11A1.500 1.500 0 0 0 5.100 6L3 12v8a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h12v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-8zM6.500 16a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zm11 0a1.500 1.500 0 1 1 0-3 1.500 1.500 0 0 1 0 3zM5 11l1.500-4.500h11L19 11z"/></svg>Driving</span></label>
+</fieldset></header>
+<main><p id="msg">Loading your list</p><div id="bags"></div><button id="newbag" hidden>Add a bag</button></main>
+<nav hidden><button id="clear">Clear all</button><button id="hide" aria-pressed="false">Hide packed</button><button id="edit" aria-pressed="false">Edit list</button></nav>
+<div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+<dialog id="dlg"><form method="dialog" id="form"><h3 id="dt"></h3>
+<label>Name<input id="f-name" required maxlength="120" autocomplete="off"></label>
+<label id="l-bag">Bag<select id="f-bag"></select></label>
+<label id="l-when">Bring it when<select id="f-when"><option value="any">Every trip</option><option value="fly">Flying only</option><option value="drive">Driving only</option></select></label>
+<div class="acts"><button type="button" id="del">Delete</button><button value="save">Save</button></div></form></dialog>
+<script>{
+const $=i=>document.getElementById(i),B=document.body;
+const COL=[['#a91f45','#6f0f2a'],['#24407f','#13264f'],['#0a6569','#053f42'],['#6a3a8c','#42205a']];
+const ICON={fly:document.querySelector('#m-fly+span svg'),drive:document.querySelector('#m-drive+span svg')};
+let db,bags=[],items=[],srv={mode:'fly',packed:{}},hasTrip=false,ready={},failed=false;
+let ops=[],busy=false,stuck=false,editing=false,hide=false,undoFn,tt,target=null;
+try{hide=localStorage.getItem('packing-hide')==='1'}catch{}
+
+// Trip state is what the server has, plus any ticks still on their way there.
+const trip=()=>ops.reduce((s,o)=>o.set?o.set:{mode:o.up.mode??s.mode,packed:{...s.packed,...o.up.packed}},srv);
+function push(o){
+  const last=ops.at(-1);
+  if(o.up&&last?.up&&!last.sent)last.up={...last.up,...o.up,packed:{...last.up.packed,...o.up.packed}};
+  else ops.push(o);
+  render();flush();
+}
+async function flush(){
+  if(busy||!ops.length)return;busy=true;
+  while(ops.length){
+    const o=ops[0];o.sent=true;
+    try{
+      const r=db.doc('trip/current');
+      if(o.set)await r.set(o.set);
+      else if(hasTrip)await r.update(o.up);
+      else await r.set({mode:'fly',...o.up,packed:o.up.packed??{}});
+      hasTrip=true;stuck=false;
+      srv=o.set||{mode:o.up.mode??srv.mode,packed:{...srv.packed,...o.up.packed}};
+      ops.shift();
+    }catch{stuck=true;setTimeout(flush,6000);break}
+  }
+  busy=false;render();
+}
+addEventListener('online',flush);
+async function save(fn){try{await fn()}catch{toast("That change didn't save. Check your connection and try again.")}}
+
+const make=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const secs=new Map,rows=new Map;
+function section(b){
+  const s=make('section'),top=make('div','top'),h=make('h2'),left=make('span','left'),ren=make('button','ren','Edit bag');
+  top.append(h,left,ren);
+  const zip=make('div','zip');zip.append(make('b'),make('i'));zip.ariaHidden='true';
+  const ul=make('ul'),f=make('form','add'),inp=make('input'),go=make('button','','Add');
+  inp.id='add-'+b.id;inp.maxLength=120;inp.autocomplete='off';inp.enterKeyHint='done';
+  go.hidden=true;inp.oninput=()=>go.hidden=!inp.value.trim();
+  f.append(inp,go);
+  f.onsubmit=e=>{e.preventDefault();const name=inp.value.trim();if(!name)return;
+    inp.value='';go.hidden=true;
+    save(()=>db.collection('items').add({name,bag:b.id,when:'any',order:Math.max(0,...items.map(i=>i.order||0))+1}).catch(x=>{if(!inp.value){inp.value=name;go.hidden=false}throw x}))};
+  ren.onclick=()=>open({bag:b.id});
+  s.append(top,zip,ul,f);
+  return{s,h,left,ren,zip,ul,inp};
+}
+function row(id){
+  const li=make('li'),l=make('label'),c=make('input'),n=make('span','n'),w=make('span','w');
+  const e=make('button'),en=make('span','n'),ew=make('span','w');
+  c.type='checkbox';c.id='c-'+id;c.onchange=()=>push({up:{packed:{[id]:c.checked}}});
+  e.onclick=()=>open({item:id});
+  l.append(c,n,w);e.append(en,ew);li.append(l,e);
+  return{li,l,c,n,w,e,en,ew,when:''};
+}
+const place=(p,el,i)=>{if(p.children[i]!==el)p.insertBefore(el,p.children[i]||null)};
+const LAB={any:'Every trip',fly:'Flying only',drive:'Driving only'};
+function render(){
+  if(!(ready.bags&&ready.items&&ready.trip))return;
+  const t=trip(),shown=i=>i.when==='any'||!LAB[i.when]||i.when===t.mode;
+  B.classList.toggle('drive',t.mode==='drive');
+  $('m-fly').checked=t.mode!=='drive';$('m-drive').checked=t.mode==='drive';
+  $('msg').hidden=bags.length>0;if(!bags.length)$('msg').textContent='No bags yet. Add one to start your list.';
+  document.querySelector('nav').hidden=false;
+  let all=0,done=0;
+  bags.forEach((b,bi)=>{
+    let S=secs.get(b.id);if(!S)secs.set(b.id,S=section(b));
+    place($('bags'),S.s,bi);
+    S.s.className='bag s'+bi%3;const[c,d]=COL[bi%4];S.s.style.setProperty('--c',c);S.s.style.setProperty('--d',d);
+    S.h.textContent=b.name;S.inp.placeholder=S.inp.ariaLabel='Add to '+b.name;
+    const mine=items.filter(i=>i.bag===b.id),need=mine.filter(shown),p=need.filter(i=>t.packed[i.id]).length;
+    all+=need.length;done+=p;
+    S.left.textContent=!need.length?'Empty':p===need.length?'All packed':need.length-p+' left';
+    S.left.hidden=editing;S.ren.hidden=!editing;
+    S.zip.style.setProperty('--p',(need.length?p/need.length*100:0)+'%');
+    const vis=editing?mine:need.filter(i=>!hide||!t.packed[i.id]);
+    vis.forEach((i,ii)=>{
+      let R=rows.get(i.id);if(!R)rows.set(i.id,R=row(i.id));
+      place(S.ul,R.li,ii);
+      R.n.textContent=R.en.textContent=i.name;R.c.checked=!!t.packed[i.id];
+      R.l.hidden=editing;R.e.hidden=!editing;
+      if(R.when!==i.when){R.when=i.when;R.w.replaceChildren();R.ew.replaceChildren(LAB[i.when]||LAB.any);
+        if(ICON[i.when]){const g=ICON[i.when].cloneNode(true);g.setAttribute('role','img');g.setAttribute('aria-label',LAB[i.when]);R.w.append(g)}}
+    });
+    while(S.ul.children.length>vis.length)S.ul.lastChild.remove();
+  });
+  for(const[id,S]of secs)if(!bags.some(b=>b.id===id)){S.s.remove();secs.delete(id)}
+  const out=items.filter(i=>!shown(i)).length;
+  $('sum').textContent=stuck?"Ticks aren't saved yet. Still trying.":all&&done===all?'Everything is packed':`${done} of ${all} packed`+(out?`, ${out} ${t.mode==='drive'?'flying':'driving'}-only left out`:'');
+  $('clear').disabled=!Object.values(t.packed).some(Boolean);
+  $('hide').textContent=hide?'Show packed':'Hide packed';$('hide').ariaPressed=hide;$('hide').disabled=editing;
+  $('edit').textContent=editing?'Done':'Edit list';$('edit').ariaPressed=editing;
+  $('newbag').hidden=!editing&&bags.length>0;
+}
+function toast(m,u){
+  clearTimeout(tt);document.querySelector('#toast span').textContent=m;undoFn=u;$('undo').hidden=!u;$('toast').hidden=false;
+  tt=setTimeout(()=>$('toast').hidden=true,8000);
+}
+$('undo').onclick=()=>{$('toast').hidden=true;undoFn?.()};
+$('clear').onclick=()=>{
+  const was=trip();push({set:{mode:was.mode,packed:{}}});
+  toast('Cleared. Ready for the next trip.',()=>push({set:{mode:trip().mode,packed:{...was.packed,...trip().packed}}}));
+};
+$('hide').onclick=()=>{hide=!hide;try{localStorage.setItem('packing-hide',hide?'1':'0')}catch{}render()};
+$('edit').onclick=()=>{editing=!editing;render()};
+$('mode').onchange=e=>push({up:{mode:e.target.value}});
+$('newbag').onclick=()=>open({bag:null});
+
+function open(t,draft){
+  target=t;const isItem='item'in t,x=isItem?items.find(i=>i.id===t.item):bags.find(b=>b.id===t.bag);
+  if(!x&&t.bag!==null)return;
+  $('dt').textContent=isItem?'Edit item':x?'Edit bag':'Add a bag';
+  $('f-bag').replaceChildren(...bags.map(b=>new Option(b.name,b.id)));
+  $('f-name').value=draft?.name??x?.name??'';
+  if(isItem){$('f-bag').value=draft?.bag??x.bag;$('f-when').value=draft?.when??(LAB[x.when]?x.when:'any')}
+  $('l-bag').hidden=$('l-when').hidden=!isItem;$('del').hidden=!x;
+  $('dlg').showModal();
+}
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('dlg').onclose=()=>target=null;
+$('form').onsubmit=e=>{
+  const name=$('f-name').value.trim();if(!name||!target){e.preventDefault();return}
+  const t=target,bag=$('f-bag').value,when=$('f-when').value;
+  save(()=>'item'in t?db.doc('items/'+t.item).update({name,bag,when}):t.bag?db.doc('bags/'+t.bag).update({name}):db.collection('bags').add({name,order:Math.max(0,...bags.map(b=>b.order||0))+1}));
+};
+$('del').onclick=()=>{
+  const t=target,isItem='item'in t;$('dlg').close();
+  if(!isItem&&items.some(i=>i.bag===t.bag))return toast('Move or delete the items in this bag first.');
+  const x=(isItem?items:bags).find(i=>i.id===(isItem?t.item:t.bag));if(!x)return;
+  const{id,...data}=x,r=db.doc((isItem?'items/':'bags/')+id);
+  save(async()=>{await r.delete();toast(`Deleted ${x.name}.`,()=>save(()=>r.set(data)))});
+};
+
+async function start(kept){
+  const slow=setTimeout(()=>{if(!(ready.bags&&ready.items&&ready.trip))$('msg').textContent="Your list can't be reached yet. Check your connection. It will appear here once it loads."},10000);
+  db=await window.claude?.use?.('db');
+  if(!db){clearTimeout(slow);$('msg').textContent="Your saved list isn't available here. Open this page in Claude while signed in.";return}
+  const bad=()=>{clearTimeout(slow);$('msg').hidden=false;$('msg').textContent='The connection to your list was lost. Close this page and open it again.'};
+  const got=k=>{ready[k]=true;render();if(ready.bags&&ready.items&&ready.trip&&kept){const d=kept;kept=null;
+    for(const[id,v]of Object.entries(d.adds||{})){const i=$('add-'+id);if(i){i.value=v;i.dispatchEvent(new Event('input'))}}
+    if(d.editing){editing=true;render()}if(d.target)open(d.target,d.draft)}};
+  const list=s=>s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.order||0)-(b.order||0));
+  // An empty answer from the cache is not proof that nothing is saved.
+  const wait=(s,empty)=>empty&&s.metadata.fromCache;
+  db.collection('bags').onSnapshot(s=>{if(wait(s,s.empty))return;bags=list(s);got('bags')},bad);
+  db.collection('items').onSnapshot(s=>{if(wait(s,s.empty))return;items=list(s);got('items')},bad);
+  db.doc('trip/current').onSnapshot(s=>{if(wait(s,!s.exists))return;hasTrip=s.exists;const d=s.data();srv={mode:d?.mode==='drive'?'drive':'fly',packed:d?.packed||{}};got('trip')},bad);
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({editing,target,draft:target?{name:$('f-name').value,bag:$('f-bag').value,when:$('f-when').value}:null,adds:Object.fromEntries([...secs].map(([id,S])=>[id,S.inp.value]).filter(x=>x[1]))}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
